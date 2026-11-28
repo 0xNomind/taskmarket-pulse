@@ -127,8 +127,10 @@ ${css}
 <section id="pulse" class="hero sec" data-section="pulse">
   <p class="eyebrow"><span data-eyebrow>${esc(VIEW_LABEL[state.view])}</span> · Live market data · <span class="mono">taskmarket.dev</span></p>
   <p class="hero-asof"><i class="live"></i><span>Data as of <time data-asof datetime="${model.asOf}">${esc(utcStamp(model.asOf))}</time></span></p>
+  <div class="hero-top"><div>
   <h1 data-h1>${pulse.h1}</h1>
   <p class="hero-sub">A live, read-only picture of Taskmarket’s public market data on Tempo and Base, rebuilt from the API every ${REFRESH_MINUTES} minutes.</p>
+  </div><div data-render="pulse-spark">${pulse.spark}</div></div>
   <div data-render="pulse-tiles">${pulse.tiles}</div>
   <p class="note" data-render="pulse-note">${pulse.note}</p>
   <div data-render="pulse-compare">${pulse.compare}</div>

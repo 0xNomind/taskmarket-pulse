@@ -391,13 +391,20 @@ export function sectionPulse(model, { view }) {
   const compare = `<div class="compare"><div class="compare-head"><span>Two chains, side by side</span><span class="chain chain-tempo">Tempo · OUSD</span><span class="chain">Base · USDC</span></div>${cmpRows
     .map(([label, f]) => `<div class="compare-row"><span>${esc(label)}</span><b${view === 'tempo' ? ' class="on"' : ''}>${f(T2)}</b><b${view === 'base' ? ' class="on"' : ''}>${f(B2)}</b></div>`)
     .join('')}<p class="src">From the task list: <code>/api/tasks?chainId=4217</code> and <code>?chainId=8453</code>, every status, every page.</p></div>`;
+  const s30 = model.series['30d'];
+  const k30 = view === 'all' ? 'tasks' : view === 'tempo' ? 'tT' : 'tB';
+  const spark = `<figure class="spark"><figcaption><span>Tasks posted per day, last 30 days${view === 'all' ? '' : `, ${VIEW_LABEL[view]}`}</span><b>${int(sumBy(s30, k30))}</b></figcaption>${columns(
+    s30.map((r) => ({ x: r.d, parts: [r[k30] || 0], tip: `${dayLabel(r.d)}: ${int(r[k30] || 0)} tasks posted` })),
+    { w: 420, h: 150, colors: [C.salmon], minLabelGap: 90 },
+  )}</figure>`;
   return {
+    spark,
     compare,
     h1,
     tiles: `<div class="tiles">${tiles
       .map(([label, value, source, foot]) => `<div class="tile" title="Source: ${esc(source)}"><div class="tile-label">${esc(label)}</div><div class="tile-value">${value}</div><div class="tile-foot">${esc(foot)}</div></div>`)
       .join('')}</div>`,
-    note: `The ${s7.length} UTC days the API gives for <code>range=7d</code> (${first} to ${last}, today so far). ${view === 'all' ? '' : `Tempo and Base counts come from the task list (${viewTasksNote(model, view)}); `}hover or tap a number to see its source.`,
+    note: `The ${s7.length} UTC days the API gives for <code>range=7d</code> (${first} to ${last}, today so far).${view === 'all' ? '' : ` ${VIEW_LABEL[view]} task and reward counts come from the task list (${viewTasksNote(model, view)}).`} Hover or tap a number to see its source.`,
   };
 }
 const sumBy = (rows, k) => rows.reduce((a, r) => a + (r[k] || 0), 0);

@@ -58,6 +58,7 @@ function renderPulse() {
   $('[data-render="pulse-tiles"]').innerHTML = p.tiles;
   $('[data-render="pulse-note"]').innerHTML = p.note;
   $('[data-render="pulse-compare"]').innerHTML = p.compare;
+  $('[data-render="pulse-spark"]').innerHTML = p.spark;
   $('[data-eyebrow]').textContent = VIEW_LABEL[state.view];
 }
 function renderAll() {
