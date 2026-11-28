@@ -22,6 +22,8 @@ const INTRO = {
 };
 
 const RANGED = new Set(['time', 'rhythm']);
+// Width the server-side render assumes (the content width at desktop sizes).
+export const SSR_WIDTH = 1148;
 
 function rangeSwitch(range) {
   return `<div class="seg-ctl range-ctl" role="group" aria-label="Range">${RANGES.map((r) => `<button type="button" data-range="${r}" aria-pressed="${r === range}">${r === 'all' ? 'All' : r}</button>`).join('')}</div>`;
@@ -65,7 +67,7 @@ export function renderPage(model, { siteUrl = '', state = { view: 'all', range: 
       const intro = INTRO[s.id];
       return `<section id="${s.id}" class="sec" data-section="${s.id}">
   <header class="sec-head"><div><h2>${intro.h}</h2><p class="lead">${intro.p}</p></div><div class="sec-tools">${RANGED.has(s.id) ? rangeSwitch(state.range) : ''}${shareTools(s.id)}</div></header>
-  <div class="sec-body" data-render="${s.id}">${SECTION_RENDER[s.id](model, { ...state, width: 1128 })}</div>
+  <div class="sec-body" data-render="${s.id}">${SECTION_RENDER[s.id](model, { ...state, width: SSR_WIDTH })}</div>
 </section>`;
     })
     .join('\n');
@@ -92,6 +94,9 @@ export function renderPage(model, { siteUrl = '', state = { view: 'all', range: 
 <meta name="twitter:image" content="${esc(og)}">
 <link rel="icon" type="image/png" sizes="64x64" href="${assets.favicon}">
 <link rel="apple-touch-icon" href="${assets.touch}">
+<link rel="modulepreload" href="${assets.app}">
+<link rel="modulepreload" href="${assets.app.replace('app.js', 'render.mjs')}">
+<link rel="modulepreload" href="${assets.app.replace('app.js', 'config.mjs')}">
 <link rel="preload" href="${assets.fonts.serif}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assets.fonts.sans}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${assets.fonts.mono}" as="font" type="font/woff2" crossorigin>
@@ -141,7 +146,7 @@ ${sections}
   <p class="mono foot-url"><a href="https://taskmarket.dev">taskmarket.dev</a></p>
 </footer>
 <div id="tip" role="tooltip" hidden></div>
-<script id="model" type="application/json">${JSON.stringify(model).replace(/</g, '\\u003c')}</script>
+<script id="model" type="application/json" data-ssr-width="${SSR_WIDTH}">${JSON.stringify(model).replace(/</g, '\\u003c')}</script>
 <script type="module" src="${assets.app}"></script>
 </body>
 </html>`;

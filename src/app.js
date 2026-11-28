@@ -154,7 +154,9 @@ const io = new IntersectionObserver(
 $$('section[id]').forEach((s) => io.observe(s));
 
 // ---- re-render on width changes ----
-let lastW = 0;
+// The page arrives rendered for a desktop width; only redraw when the real
+// width differs (phones, tablets), and do it after the first paint.
+let lastW = Number(document.getElementById('model').dataset.ssrWidth) || 0;
 let rt;
 new ResizeObserver(() => {
   const w = Math.round(document.querySelector('main').getBoundingClientRect().width);
@@ -165,7 +167,8 @@ new ResizeObserver(() => {
 }).observe(document.querySelector('main'));
 
 readHash();
-renderAll();
+if (state.view !== 'all' || state.range !== '30d') renderAll();
+else syncControls();
 tick();
 setInterval(tick, 30_000);
 if (state.section) document.getElementById(state.section)?.scrollIntoView({ block: 'start' });
