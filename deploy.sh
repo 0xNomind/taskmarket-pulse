@@ -73,7 +73,10 @@ if [ -z "$RUN" ] || [ "$PAGES_OK" = 0 ]; then
   RUN=$(gh run list -R "$REPO" -w "$WORKFLOW" -L 1 --json databaseId --jq '.[0].databaseId')
 fi
 echo "Waiting for build $RUN (about 2 minutes)..."
-gh run watch "$RUN" -R "$REPO" --exit-status >/dev/null
+if ! gh run watch "$RUN" -R "$REPO" --exit-status >/dev/null; then
+  echo "The build failed. See: gh run view $RUN -R $REPO --log-failed" >&2
+  exit 1
+fi
 
 SITE=$(gh api "repos/$REPO/pages" --jq .html_url)
 echo "Live: $SITE"
