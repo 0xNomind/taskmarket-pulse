@@ -14,6 +14,11 @@ cd "$(dirname "$0")"
 
 command -v gh >/dev/null || { echo "Please install the GitHub CLI: https://cli.github.com" >&2; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "Please log in first: gh auth login" >&2; exit 1; }
+# Pushing a workflow file needs the "workflow" scope on classic gh tokens.
+if gh auth status 2>&1 | grep -q "Token scopes" && ! gh auth status 2>&1 | grep -q "workflow"; then
+  echo "Your gh login needs the workflow scope. Run: gh auth refresh -s workflow" >&2
+  exit 1
+fi
 gh auth setup-git >/dev/null 2>&1 || true   # let git push with your gh login
 
 REPO="${1:-$(gh api user --jq .login)/taskmarket-pulse}"
