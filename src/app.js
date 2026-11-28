@@ -34,6 +34,14 @@ function writeHash() {
   history.replaceState(null, '', hashFor());
 }
 
+// ---- scrolling to a view ----
+// Offscreen sections are skipped by the browser until needed (fast first
+// paint); before jumping to a section, lay them all out so it lands exactly.
+function goTo(id, smooth) {
+  document.documentElement.classList.add('cv-off');
+  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }));
+}
+
 // ---- rendering ----
 function widthOf(el) {
   return Math.max(280, Math.floor(el.getBoundingClientRect().width));
@@ -96,7 +104,7 @@ document.addEventListener('click', async (e) => {
     e.preventDefault();
     state.section = nav.dataset.nav;
     writeHash();
-    document.getElementById(state.section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    goTo(state.section, true);
     return;
   }
   const share = e.target.closest('[data-share]');
@@ -181,10 +189,10 @@ syncControls();
 if (state.view !== 'all' || state.range !== '30d') modelReady.then(renderAll);
 tick();
 setInterval(tick, 30_000);
-if (state.section) document.getElementById(state.section)?.scrollIntoView({ block: 'start' });
+if (state.section) goTo(state.section, false);
 window.addEventListener('hashchange', async () => {
   readHash();
   await modelReady;
   renderAll();
-  if (state.section) document.getElementById(state.section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (state.section) goTo(state.section, true);
 });

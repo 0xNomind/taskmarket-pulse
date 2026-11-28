@@ -186,3 +186,4 @@ table{border-collapse:collapse;width:100%}
 .feed-ctl{margin:0 0 12px}
 /* let the browser skip drawing sections until they come near the screen */
 .sec:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 1100px}
+.cv-off .sec:not(.hero){content-visibility:visible}

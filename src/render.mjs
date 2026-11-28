@@ -280,7 +280,7 @@ const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0]; // show Monday first; the API's row 0 i
 export function heatHourOfWeek(hm, { w = 1100 } = {}) {
   const lw = 34, top = 18;
   const cw = (w - lw) / 24;
-  const ch = Math.max(12, Math.min(30, cw * 0.82));
+  const ch = Math.max(17, Math.min(30, cw * 0.82));
   const h = top + ch * 7 + 4;
   const max = Math.max(1, ...hm.grid.flat());
   let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Activity by hour of week" xmlns="http://www.w3.org/2000/svg" class="chart heat">`;
