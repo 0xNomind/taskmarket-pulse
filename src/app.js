@@ -1,6 +1,6 @@
 // Browser side: chain and range switches, links per view, tooltips, relative
-// times. All data is already in the page (embedded at build time); this script
-// makes no network requests.
+// times. The page arrives fully rendered; this script only fetches the model
+// JSON published with the same build (never the Taskmarket API).
 
 import { SECTION_RENDER, sectionPulse, ago, utcStamp } from './render.mjs';
 import { VIEW_KEYS, VIEW_LABEL, RANGES, SECTIONS } from './config.mjs';
@@ -8,8 +8,10 @@ import { VIEW_KEYS, VIEW_LABEL, RANGES, SECTIONS } from './config.mjs';
 // The page arrives fully rendered; the model (every number, as JSON from the
 // same build) is only needed for switching chains and ranges.
 const holder = document.getElementById('model');
-const model = await fetch(holder.dataset.src, { credentials: 'omit' })
+let model = null;
+const modelReady = fetch(holder.dataset.src, { credentials: 'omit' })
   .then((r) => (r.ok ? r.json() : fetch('data/model.json').then((x) => x.json())))
+  .then((m) => (model = m))
   .catch(() => null);
 const state = { view: 'all', range: '30d', section: null, feedType: '' };
 const RANGED = new Set(['time', 'rhythm']);
@@ -68,6 +70,7 @@ document.addEventListener('click', async (e) => {
   const v = e.target.closest('[data-view]');
   if (v) {
     state.view = v.dataset.view;
+    await modelReady;
     renderAll();
     writeHash();
     return;
@@ -75,6 +78,7 @@ document.addEventListener('click', async (e) => {
   const r = e.target.closest('[data-range]');
   if (r) {
     state.range = r.dataset.range;
+    await modelReady;
     for (const id of RANGED) renderSection(id);
     syncControls();
     state.section = r.closest('[data-section]')?.dataset.section || state.section;
@@ -169,17 +173,18 @@ new ResizeObserver(() => {
   if (Math.abs(w - lastW) < 8) return;
   lastW = w;
   clearTimeout(rt);
-  rt = setTimeout(() => Object.keys(SECTION_RENDER).forEach(renderSection), 120);
+  rt = setTimeout(() => modelReady.then(() => Object.keys(SECTION_RENDER).forEach(renderSection)), 120);
 }).observe(document.querySelector('main'));
 
 readHash();
-if (state.view !== 'all' || state.range !== '30d') renderAll();
-else syncControls();
+syncControls();
+if (state.view !== 'all' || state.range !== '30d') modelReady.then(renderAll);
 tick();
 setInterval(tick, 30_000);
 if (state.section) document.getElementById(state.section)?.scrollIntoView({ block: 'start' });
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', async () => {
   readHash();
+  await modelReady;
   renderAll();
   if (state.section) document.getElementById(state.section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
