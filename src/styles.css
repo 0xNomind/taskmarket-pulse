@@ -115,7 +115,7 @@ table{border-collapse:collapse;width:100%}
 .swarm-list{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 18px}
 .swarm-list li{display:flex;gap:10px;font-size:13.5px;line-height:1.35}
 .swarm-list .n{font:13px var(--mono);border:1px solid var(--salmon);border-radius:50%;width:24px;height:24px;flex:none;display:grid;place-items:center;color:var(--cream)}
-.swarm-list li:first-child .n{border-color:var(--magenta)}
+.swarm-list li:first-child .n{border-color:var(--cream);border-width:2px}
 .swarm-list a{color:var(--cream);text-decoration:none}.swarm-list a:hover{text-decoration:underline}
 .swarm-list small{display:block;font:11.5px var(--mono);color:var(--dim);margin-top:2px}
 /* feed */

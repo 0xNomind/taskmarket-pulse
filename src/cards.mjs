@@ -96,7 +96,7 @@ export function cardSvg(model, view, section, assets) {
       body += text(PADX, 270, 'Tasks posted per day', { size: 18, fill: C.cream, weight: 600 });
       body += place(columns(rows.map((r) => ({ x: r.d, parts: [r[key] || 0] })), { w: 520, h: 270, colors: [C.salmon] }), PADX, 284);
       body += text(PADX + 552, 270, 'Rewards paid per day (both chains)', { size: 18, fill: C.cream, weight: 600 });
-      body += place(columns(rows.map((r) => ({ x: r.d, parts: [r.paid] })), { w: 520, h: 270, colors: [C.magenta], money: true }), PADX + 552, 284);
+      body += place(columns(rows.map((r) => ({ x: r.d, parts: [r.paid] })), { w: 520, h: 270, colors: [C.cream], money: true }), PADX + 552, 284);
       break;
     }
     case 'swarm': {

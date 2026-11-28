@@ -242,7 +242,7 @@ export function swarm(sw, { w = 1100, h = 560, labels = true, now } = {}) {
   sw.tasks.forEach((t, i) => {
     const x = X(t.x), y = Y(t.y), r = Math.max(10, R(t.r));
     const tip = `${i + 1}. ${t.title} · ${t.agents} agents, ${t.entries} entries in this window`;
-    s += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${C.panel}" stroke="${i === 0 ? C.magenta : C.salmon}" stroke-width="${i === 0 ? 2 : 1.4}" data-tip="${esc(tip)}"/>`;
+    s += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${C.panel}" stroke="${i === 0 ? C.cream : C.salmon}" stroke-width="${i === 0 ? 2.2 : 1.4}" data-tip="${esc(tip)}"/>`;
     s += T(x, y + 5, String(i + 1), { size: Math.min(16, r * 0.9), fill: C.cream, anchor: 'middle', font: FONT.mono });
     if (labels) {
       const dx = t.x - 0.5, dy = t.y - 0.5;
@@ -482,7 +482,7 @@ export function sectionTime(model, { view, range, width = 1100 }) {
     .map((c) => {
       const data = rows.map((r, i) => ({ x: r.d, parts: [c.vals[i] || 0], tip: tip(r, c.label, c.vals[i] || 0, c.money) }));
       const scope = view === 'all' ? 'Both chains' : c.platform ? 'Both chains (the API has no per-chain series)' : `${VIEW_LABEL[view]} only`;
-      return `<figure class="mini"><figcaption><span class="mini-title">${esc(c.title)}</span><span class="mini-sum">${esc(c.summary(c.vals))}</span></figcaption>${columns(data, { w: cw, h: ch, colors: [c.accent ? C.magenta : c.platform && view !== 'all' ? C.dim : C.salmon], money: c.money })}<p class="src">${esc(scope)} · <code>${esc(c.source)}</code></p></figure>`;
+      return `<figure class="mini"><figcaption><span class="mini-title">${esc(c.title)}</span><span class="mini-sum">${esc(c.summary(c.vals))}</span></figcaption>${columns(data, { w: cw, h: ch, colors: [c.platform && view !== 'all' ? C.dim : C.salmon], money: c.money })}<p class="src">${esc(scope)} · <code>${esc(c.source)}</code></p></figure>`;
     })
     .join('');
   return `<div class="minis cols-${cols}">${out}</div>`;
@@ -600,7 +600,7 @@ export function arrivals(ar, { w = 1100 } = {}) {
     else s += T(lw - 4, yMid + 4, title, { size: 12, fill: C.cream, anchor: 'end', weight: 600 });
     const med = t.mins[t.mins.length >> 1];
     t.mins.forEach((m, k) => {
-      s += `<circle cx="${r1(x(m))}" cy="${r1(yMid)}" r="3.2" fill="${k === 0 ? C.magenta : C.salmon}" fill-opacity="${k === 0 ? 1 : 0.55}"/>`;
+      s += `<circle cx="${r1(x(m))}" cy="${r1(yMid)}" r="3.2" fill="${k === 0 ? C.paper : C.salmon}" fill-opacity="${k === 0 ? 1 : 0.55}"/>`;
     });
     s += `<rect x="${r1(x(med) - 1)}" y="${r1(yMid - 7)}" width="2" height="14" fill="${C.paper}"/>`;
     const tip = `${t.title} (${t.ref || ''}, ${t.mode || ''}) · ${t.mins.length} entries · first after ${fmtMin(t.mins[0])}, median ${fmtMin(med)} · posted ${t.postedAt.slice(11, 16)} UTC`;
