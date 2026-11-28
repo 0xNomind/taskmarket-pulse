@@ -67,11 +67,16 @@ const assets = {
   },
 };
 
+// ---- model (fetched by the page script for chain and range switches) ----
+const modelJson = JSON.stringify(model);
+assets.model = `data/model.${createHash('sha256').update(modelJson).digest('hex').slice(0, 10)}.json`;
+await writeFile(new URL(assets.model, DIST), modelJson);
+
 // ---- page ----
 const css = (await readFile(p('src/styles.css'), 'utf8')).replace(/\n\s*/g, '\n');
 const html = renderPage(model, { siteUrl: SITE_URL, css, assets });
 await writeFile(new URL('index.html', DIST), html);
-await writeFile(new URL('data/model.json', DIST), JSON.stringify(model));
+await writeFile(new URL('data/model.json', DIST), modelJson);
 await copyFile(p('data/snapshot.json'), new URL('data/snapshot.json', DIST));
 await writeFile(new URL('.nojekyll', DIST), '');
 await writeFile(new URL('robots.txt', DIST), 'User-agent: *\nAllow: /\n');

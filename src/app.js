@@ -5,7 +5,12 @@
 import { SECTION_RENDER, sectionPulse, ago, utcStamp } from './render.mjs';
 import { VIEW_KEYS, VIEW_LABEL, RANGES, SECTIONS } from './config.mjs';
 
-const model = JSON.parse(document.getElementById('model').textContent);
+// The page arrives fully rendered; the model (every number, as JSON from the
+// same build) is only needed for switching chains and ranges.
+const holder = document.getElementById('model');
+const model = await fetch(holder.dataset.src, { credentials: 'omit' })
+  .then((r) => (r.ok ? r.json() : fetch('data/model.json').then((x) => x.json())))
+  .catch(() => null);
 const state = { view: 'all', range: '30d', section: null, feedType: '' };
 const RANGED = new Set(['time', 'rhythm']);
 const $ = (s, el = document) => el.querySelector(s);
@@ -33,10 +38,11 @@ function widthOf(el) {
 }
 function renderSection(id) {
   const el = $(`[data-render="${id}"]`);
-  if (!el) return;
+  if (!el || !model) return;
   el.innerHTML = SECTION_RENDER[id](model, { ...state, width: widthOf(el), now: Date.now() });
 }
 function renderPulse() {
+  if (!model) return;
   const p = sectionPulse(model, state);
   $('[data-h1]').innerHTML = p.h1;
   $('[data-render="pulse-tiles"]').innerHTML = p.tiles;
@@ -137,7 +143,7 @@ document.addEventListener('scroll', () => (tip.hidden = true), { passive: true }
 function tick() {
   const now = Date.now();
   $$('.feed time[datetime]').forEach((t) => (t.textContent = ago(t.getAttribute('datetime'), now)));
-  const asOf = model.asOf;
+  const asOf = holder.dataset.asof;
   const rel = ago(asOf, now);
   $$('[data-asof-short]').forEach((t) => (t.textContent = `${utcStamp(asOf).replace(/^\d+ \w+ \d+, /, '')} (${rel})`));
 }
@@ -156,7 +162,7 @@ $$('section[id]').forEach((s) => io.observe(s));
 // ---- re-render on width changes ----
 // The page arrives rendered for a desktop width; only redraw when the real
 // width differs (phones, tablets), and do it after the first paint.
-let lastW = Number(document.getElementById('model').dataset.ssrWidth) || 0;
+let lastW = Number(holder.dataset.ssrWidth) || 0;
 let rt;
 new ResizeObserver(() => {
   const w = Math.round(document.querySelector('main').getBoundingClientRect().width);

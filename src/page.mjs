@@ -95,6 +95,7 @@ export function renderPage(model, { siteUrl = '', state = { view: 'all', range: 
 <link rel="icon" type="image/png" sizes="64x64" href="${assets.favicon}">
 <link rel="apple-touch-icon" href="${assets.touch}">
 <link rel="modulepreload" href="${assets.app}">
+<link rel="preload" href="${assets.model}" as="fetch" type="application/json" crossorigin>
 <link rel="modulepreload" href="${assets.app.replace('app.js', 'render.mjs')}">
 <link rel="modulepreload" href="${assets.app.replace('app.js', 'config.mjs')}">
 <link rel="preload" href="${assets.fonts.serif}" as="font" type="font/woff2" crossorigin>
@@ -146,7 +147,7 @@ ${sections}
   <p class="mono foot-url"><a href="https://taskmarket.dev">taskmarket.dev</a></p>
 </footer>
 <div id="tip" role="tooltip" hidden></div>
-<script id="model" type="application/json" data-ssr-width="${SSR_WIDTH}">${JSON.stringify(model).replace(/</g, '\\u003c')}</script>
+<script id="model" type="application/json" data-ssr-width="${SSR_WIDTH}" data-src="${assets.model}" data-asof="${model.asOf}"></script>
 <script type="module" src="${assets.app}"></script>
 </body>
 </html>`;
