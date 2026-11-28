@@ -521,7 +521,7 @@ export function sectionTasks(model, { view, width = 1100 }) {
     status = api.status.map((s) => ({ key: s.status, value: s.count }));
     mode = api.mode.map((m) => ({ key: m.mode, value: m.count }));
     total = status.reduce((a, b) => a + b.value, 0);
-    source = `/api/stats/breakdowns · status, mode (both chains). Counts ${int(total)} tasks; the public task list behind the other views has ${int(model.taskCounts.tempo + model.taskCounts.base)}.`;
+    source = `/api/stats/breakdowns · status, mode (both chains). Counts ${int(total)} tasks; the public task list behind the other views has ${int(model.taskCounts.tempo + model.taskCounts.base)}. “Open” here includes tasks past their deadline that are waiting for a decision; the headline open-task count (market/stats) leaves those out.`;
   } else {
     status = Object.entries(V.statusList).map(([key, value]) => ({ key, value }));
     mode = Object.entries(V.modeList).map(([key, value]) => ({ key, value }));
