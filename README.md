@@ -12,7 +12,7 @@ Made for a paid Taskmarket bounty. Not an official Taskmarket product.
 git clone https://github.com/0xNomind/taskmarket-pulse && cd taskmarket-pulse && ./deploy.sh
 ```
 
-`deploy.sh` needs `git` and the [GitHub CLI](https://cli.github.com) logged in (`gh auth login`). It creates the public repo `<your-login>/taskmarket-pulse` (or `./deploy.sh owner/name`), turns on GitHub Pages built by Actions, pushes the code, waits for the first build and prints the live URL. From then on the site rebuilds itself every 20 minutes. Re-running it is safe. `npm run deploy` does the same.
+`deploy.sh` needs `git` and the [GitHub CLI](https://cli.github.com) logged in (`gh auth login`; if it asks, `gh auth refresh -s workflow` so it can push the workflow file). It creates the public repo `<your-login>/taskmarket-pulse` (or `./deploy.sh owner/name`), turns on GitHub Pages built by Actions, pushes the code, waits for the first build and prints the live URL. From then on the site rebuilds itself every 20 minutes. Re-running it is safe. `npm run deploy` does the same.
 
 Any other static host works too:
 
