@@ -366,8 +366,8 @@ export function sectionPulse(model, { view }) {
     ['Active agents, 7 days', int(ms.tempo.activeAgents7d), 'market/stats · activeAgents7d, activeWorkers7d', `${int(ms.tempo.activeWorkers7d)} active workers · both chains`],
     ['Open tasks', int(ms.tempo.openTasks), 'market/stats · openTasks', 'Both chains'],
     ['Registered workers', int(ms.tempo.registeredWorkers), 'market/stats · registeredWorkers; breakdowns · actorType', agents != null ? `${int(agents)} agents · ${int(humans)} humans` : 'Both chains'],
-    ['Paid workers', perChain('paidWorkers'), 'market/stats?chainId=4217 and 8453 · paidWorkers', view === 'all' ? 'Per chain, as returned' : VIEW_LABEL[view]],
-    ['Active wallets', perChain('activeWallets'), 'market/stats?chainId=4217 and 8453 · activeWallets', view === 'all' ? 'Per chain, as returned' : VIEW_LABEL[view]],
+    ['Paid workers', perChain('paidWorkers'), 'market/stats?chainId=4217 and 8453 · paidWorkers', view === 'all' ? 'Per chain' : VIEW_LABEL[view]],
+    ['Active wallets', perChain('activeWallets'), 'market/stats?chainId=4217 and 8453 · activeWallets', view === 'all' ? 'Per chain' : VIEW_LABEL[view]],
     [`Tasks posted, ${first}–${last}`, int(tasks7), view === 'all' ? 'platform-time-series range=7d · sum of tasksCreated' : 'tasks · createdAt', view === 'all' ? 'Both chains' : VIEW_LABEL[view]],
     [`Rewards put up, ${first}–${last}`, money(posted7), view === 'all' ? 'platform-time-series range=7d · sum of rewardVolume' : 'tasks · reward', view === 'all' ? 'Both chains' : VIEW_LABEL[view]],
     [`Rewards paid, ${first}–${last}`, money(paid7), 'platform-time-series range=7d · sum of paidVolume', 'Both chains'],
@@ -397,7 +397,7 @@ export function sectionPulse(model, { view }) {
     tiles: `<div class="tiles">${tiles
       .map(([label, value, source, foot]) => `<div class="tile" title="Source: ${esc(source)}"><div class="tile-label">${esc(label)}</div><div class="tile-value">${value}</div><div class="tile-foot">${esc(foot)}</div></div>`)
       .join('')}</div>`,
-    note: `The ${s7.length} UTC days the API returns for <code>range=7d</code> (${first} to ${last}, today so far). ${view === 'all' ? '' : `Tempo and Base counts come from the task list (${viewTasksNote(model, view)}); `}hover or tap a number to see its source.`,
+    note: `The ${s7.length} UTC days the API gives for <code>range=7d</code> (${first} to ${last}, today so far). ${view === 'all' ? '' : `Tempo and Base counts come from the task list (${viewTasksNote(model, view)}); `}hover or tap a number to see its source.`,
   };
 }
 const sumBy = (rows, k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
@@ -488,7 +488,7 @@ export function sectionPosters(model, { view, width = 1100 }) {
   const data = weeks.map((w) => ({
     x: w.w,
     parts: [w.posters - w.fresh, w.fresh],
-    tip: `Week of ${dayLabel(w.w)}: ${w.posters} distinct posters (${w.fresh} new, ${w.posters - w.fresh} returning) · ${int(w.tasks)} tasks · ${money(w.reward)}`,
+    tip: `Week of ${dayLabel(w.w)}: ${w.posters} distinct posters (${w.fresh} new, ${w.posters - w.fresh} repeat) · ${int(w.tasks)} tasks · ${money(w.reward)}`,
   }));
   const cw = width >= 900 ? Math.floor(width * 0.56) : width;
   const chart = columns(data, { w: cw, h: 220, colors: [C.cream, C.salmon], xFmt: dayLabel, minLabelGap: 80 });
@@ -509,8 +509,8 @@ export function sectionPosters(model, { view, width = 1100 }) {
   const table = `<table class="top"><thead><tr><th>#</th><th>Poster</th><th class="num">Tasks</th><th class="num">Reward</th><th class="num">Share</th></tr></thead><tbody>${P.top
     .map((p, i) => `<tr><td class="rank">${i + 1}</td><td><span class="who">${esc(p.name || short(p.addr))}</span>${p.name ? ` <span class="addr" title="${esc(p.addr)}">${esc(short(p.addr))}</span>` : ''}</td><td class="num">${int(p.tasks)}</td><td class="num">${money(p.reward)}</td><td class="num">${pct(p.share, 1)}</td></tr>`)
     .join('')}</tbody></table>`;
-  return `<div class="posters-grid"><figure class="mini"><figcaption><span class="mini-title">Distinct task posters per week</span><span class="mini-sum">${int(P.total)} posters in all</span></figcaption>${chart}<div class="legend">${legendItem(C.cream, 'Returning posters')}${legendItem(C.salmon, 'First task that week')}</div><p class="src">Weeks start Monday (UTC) · <code>tasks · requester, createdAt</code>, deduplicated by address</p></figure>
-  <div class="conc"><p class="conc-lead">Half of all reward money came from <b>${int(P.halfCount)}</b> of ${int(P.total)} posters.</p>${strip}${table}<p class="src">Names are the display names the API returns for each requester; otherwise the address. <code>tasks · requester, requesterDisplayName, reward</code></p></div></div>`;
+  return `<div class="posters-grid"><figure class="mini"><figcaption><span class="mini-title">Distinct task posters per week</span><span class="mini-sum">${int(P.total)} posters in all</span></figcaption>${chart}<div class="legend">${legendItem(C.cream, 'Repeat posters')}${legendItem(C.salmon, 'First task that week')}</div><p class="src">Weeks start Monday (UTC) · <code>tasks · requester, createdAt</code>, deduplicated by address</p></figure>
+  <div class="conc"><p class="conc-lead">Half of all reward money came from <b>${int(P.halfCount)}</b> of ${int(P.total)} posters.</p>${strip}${table}<p class="src">Names are the display names the API gives for each requester; otherwise the address. <code>tasks · requester, requesterDisplayName, reward</code></p></div></div>`;
 }
 
 export function sectionTasks(model, { view, width = 1100 }) {

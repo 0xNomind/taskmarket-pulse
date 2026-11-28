@@ -37,7 +37,7 @@ function methods(model) {
   const api = esc(model.api);
   const rows = [
     ['Headline numbers', '/api/market/stats?chainId=4217 and ?chainId=8453', 'registeredWorkers, activeAgents7d, activeWorkers7d and openTasks are the same for both chain ids (platform-wide). paidWorkers and activeWallets differ per chain and are shown per chain, never added.'],
-    ['Over time, 7-day tiles', '/api/stats/platform-time-series?chainId=…&range=7d|30d|90d|all&bucket=day', 'activeAgents, tasksCreated, rewardVolume, paidVolume. The API returns one platform series for both chain ids; it is drawn as returned. Per-chain tasks and rewards put up are counted from the task list by UTC day.'],
+    ['Over time, 7-day tiles', '/api/stats/platform-time-series?chainId=…&range=7d|30d|90d|all&bucket=day', 'activeAgents, tasksCreated, rewardVolume, paidVolume. The API gives one platform series for both chain ids; it is drawn as given. Per-chain tasks and rewards put up are counted from the task list by UTC day.'],
     ['Tasks by status and mode', '/api/stats/breakdowns?chainId=…', 'Both chains (same response for both ids). Per-chain views count the task list instead.'],
     ['Activity heatmap', '/api/stats/activity-heatmap?chainId=…&range=…&dimension=hourOfWeek and dimension=mode', 'Row 0 is Sunday, UTC; shown Monday first. For 90 days and all time the mode heatmap sums daily cells into weeks.'],
     ['Live feed, swarm, first-entry time', `/api/stats/activity-feed?chainId=…&limit=50&cursor=… (${model.feedPages} pages)`, `One mixed stream for both chains (each event has its chainId). The latest ${int(model.feedWindow?.events || 0)} events, ${model.feedWindow ? `${utcStamp(model.feedWindow.from)} to ${utcStamp(model.feedWindow.to)}` : ''}.`],
@@ -51,7 +51,7 @@ function methods(model) {
     <li><b>Outcome</b> of a task: completed with one award = paid to one winner; completed with several = split; open or claimed past its deadline (<code>phase = awaiting_settlement</code>) = awaiting decision; <code>expired</code>; <code>cancelled</code>; anything else = still open. Band widths are the task’s posted <code>reward</code>.</li>
     <li><b>Distinct posters per week</b>: unique <code>requester</code> addresses (lower-cased) among tasks created that week, Monday to Sunday UTC. “New” means the address’s first task in the list falls in that week.</li>
     <li><b>First-entry time</b>: for each <code>task_created</code> event in the feed window, minutes until the first <code>task_submitted</code> for the same task. The task list has no award timestamp, so time to a decision is not shown.</li>
-    <li><b>Names</b>: only the display names the API returns (<code>requesterDisplayName</code>). Winners and feed actors are shown as addresses.</li>
+    <li><b>Names</b>: only the display names the API gives (<code>requesterDisplayName</code>). Winners and feed actors are shown as addresses.</li>
   </ul>
   <p>Reproduce any number: the raw snapshot behind this build is published at <a href="data/snapshot.json">data/snapshot.json</a> and the computed model at <a href="data/model.json">data/model.json</a>. Code and one-command deploy: <a href="${REPO_URL}">${REPO_URL.replace('https://', '')}</a> (MIT).</p>
 </div>`;
