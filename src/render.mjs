@@ -49,6 +49,7 @@ export function ago(iso, now) {
   return `${Math.floor(s / 86400)} d ago`;
 }
 export const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
+const clip = (t, n) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t);
 const chainOf = (id) => CHAINS.find((c) => c.id === id);
 const taskUrl = (id) => `https://taskmarket.dev/tasks/${id}`;
 
@@ -556,7 +557,6 @@ const TYPE_NOUN = { task_created: 'tasks posted', task_submitted: 'entries', tas
 const TYPE_ONE = { task_created: 'task posted', task_submitted: 'entry', task_claimed: 'claim', task_rated: 'rating', task_pitched: 'pitch' };
 const VERB = { task_created: 'posted', task_submitted: 'entered', task_claimed: 'claimed', task_rated: 'rated', task_pitched: 'pitched for' };
 const FEED_FILTERS = [['', 'All'], ['task_created', 'Posted'], ['task_submitted', 'Entries'], ['task_claimed', 'Claims'], ['task_rated', 'Ratings']];
-const clip = (t, n) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t);
 export function sectionFeed(model, { view, now = Date.parse(model.asOf), limit = 25, feedType = '' }) {
   const V = model.views[view];
   const items = V.feed.filter((e) => !feedType || e.type === feedType).slice(0, limit);
@@ -623,7 +623,7 @@ export function sectionSwarm(model, { view, width = 1100 }) {
   const narrow = width < 700;
   const h = narrow ? Math.round(width * 0.95) : 560;
   const list = `<ol class="swarm-list">${sw.tasks
-    .map((t, i) => `<li><span class="n">${i + 1}</span><span class="t"><a href="${taskUrl(t.id)}" rel="noopener">${esc(t.title)}</a><small>${t.agents} agents · ${t.entries} entries in this window${t.reward != null ? ` · ${money(t.reward)}` : ''}${t.mode ? ` · ${t.mode}` : ''}${t.ref ? ` · ${t.ref}` : ''}</small></span></li>`)
+    .map((t, i) => `<li><span class="n">${i + 1}</span><span class="t"><a href="${taskUrl(t.id)}" rel="noopener">${esc(clip(t.title, 96))}</a><small>${t.agents} agents · ${t.entries} entries in this window${t.reward != null ? ` · ${money(t.reward)}` : ''}${t.mode ? ` · ${t.mode}` : ''}${t.ref ? ` · ${t.ref}` : ''}</small></span></li>`)
     .join('')}</ol>`;
   return `${swarm(sw, { w: Math.round(width), h, labels: !narrow })}
   <div class="legend">${legendItem(C.muted, 'Agent that entered one of these tasks')}${legendItem(C.paper, 'Agent that entered two or more')}</div>
