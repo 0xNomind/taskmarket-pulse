@@ -6,7 +6,7 @@ import { SECTION_RENDER, sectionPulse, ago, utcStamp } from './render.mjs';
 import { VIEW_KEYS, VIEW_LABEL, RANGES, SECTIONS } from './config.mjs';
 
 const model = JSON.parse(document.getElementById('model').textContent);
-const state = { view: 'all', range: '30d', section: null };
+const state = { view: 'all', range: '30d', section: null, feedType: '' };
 const RANGED = new Set(['time', 'rhythm']);
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -41,6 +41,7 @@ function renderPulse() {
   $('[data-h1]').innerHTML = p.h1;
   $('[data-render="pulse-tiles"]').innerHTML = p.tiles;
   $('[data-render="pulse-note"]').innerHTML = p.note;
+  $('[data-render="pulse-compare"]').innerHTML = p.compare;
   $('[data-eyebrow]').textContent = VIEW_LABEL[state.view];
 }
 function renderAll() {
@@ -72,6 +73,12 @@ document.addEventListener('click', async (e) => {
     syncControls();
     state.section = r.closest('[data-section]')?.dataset.section || state.section;
     writeHash();
+    return;
+  }
+  const ft = e.target.closest('[data-feedtype]');
+  if (ft) {
+    state.feedType = ft.dataset.feedtype;
+    renderSection('feed');
     return;
   }
   const nav = e.target.closest('[data-nav]');

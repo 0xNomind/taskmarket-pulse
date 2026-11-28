@@ -125,6 +125,7 @@ ${css}
   <p class="hero-sub">A live, read-only picture of Taskmarket’s public market data on Tempo and Base, rebuilt from the API every ${REFRESH_MINUTES} minutes.</p>
   <div data-render="pulse-tiles">${pulse.tiles}</div>
   <p class="note" data-render="pulse-note">${pulse.note}</p>
+  <div data-render="pulse-compare">${pulse.compare}</div>
   <div class="hero-share">${shareTools('pulse')}</div>
 </section>
 ${sections}

@@ -377,7 +377,22 @@ export function sectionPulse(model, { view }) {
   const h1 = view === 'all'
     ? `${int(tasks7)} tasks posted and ${money(paid7)} paid out since <em>${since}.</em>`
     : `${int(tasks7)} tasks and ${money(posted7)} in rewards posted${chainName} since <em>${since.replace(' ', '&nbsp;')}.</em>`;
+  const cmpRows = [
+    ['Tasks posted, all time', (c) => int(c.tasks)],
+    ['Reward money posted', (c) => money(c.reward)],
+    ['Distinct posters', (c) => int(c.posters)],
+    ['Top 5 posters’ share', (c) => pct(c.top5Share)],
+    ['Median reward per task', (c) => money(c.medianReward, { exact: true })],
+    ['Median entries per bounty', (c) => int(c.medianEntries)],
+    ['Closed with no award', (c) => pct(c.noAward)],
+    ['Distinct winners', (c) => int(c.winners)],
+  ];
+  const T2 = model.views.tempo.compare, B2 = model.views.base.compare;
+  const compare = `<div class="compare"><div class="compare-head"><span>Two chains, side by side</span><span class="chain chain-tempo">Tempo · OUSD</span><span class="chain">Base · USDC</span></div>${cmpRows
+    .map(([label, f]) => `<div class="compare-row"><span>${esc(label)}</span><b${view === 'tempo' ? ' class="on"' : ''}>${f(T2)}</b><b${view === 'base' ? ' class="on"' : ''}>${f(B2)}</b></div>`)
+    .join('')}<p class="src">From the task list: <code>/api/tasks?chainId=4217</code> and <code>?chainId=8453</code>, every status, every page.</p></div>`;
   return {
+    compare,
     h1,
     tiles: `<div class="tiles">${tiles
       .map(([label, value, source, foot]) => `<div class="tile" title="Source: ${esc(source)}"><div class="tile-label">${esc(label)}</div><div class="tile-value">${value}</div><div class="tile-foot">${esc(foot)}</div></div>`)
@@ -531,19 +546,23 @@ export function sectionRhythm(model, { range, width = 1100 }) {
 }
 
 const TYPE_NOUN = { task_created: 'tasks posted', task_submitted: 'entries', task_claimed: 'claims', task_rated: 'ratings', task_pitched: 'pitches' };
+const TYPE_ONE = { task_created: 'task posted', task_submitted: 'entry', task_claimed: 'claim', task_rated: 'rating', task_pitched: 'pitch' };
 const VERB = { task_created: 'posted', task_submitted: 'entered', task_claimed: 'claimed', task_rated: 'rated', task_pitched: 'pitched for' };
-export function sectionFeed(model, { view, now = Date.parse(model.asOf), limit = 25 }) {
+const FEED_FILTERS = [['', 'All'], ['task_created', 'Posted'], ['task_submitted', 'Entries'], ['task_claimed', 'Claims'], ['task_rated', 'Ratings']];
+const clip = (t, n) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t);
+export function sectionFeed(model, { view, now = Date.parse(model.asOf), limit = 25, feedType = '' }) {
   const V = model.views[view];
-  const items = V.feed.slice(0, limit);
-  if (!items.length) return '<p class="empty">No events for this chain in the feed window.</p>';
+  const items = V.feed.filter((e) => !feedType || e.type === feedType).slice(0, limit);
+  const filters = `<div class="seg-ctl feed-ctl" role="group" aria-label="Event type">${FEED_FILTERS.map(([k, l]) => `<button type="button" data-feedtype="${k}" aria-pressed="${k === feedType}">${l}</button>`).join('')}</div>`;
+  if (!items.length) return `${filters}<p class="empty">No events of this kind for this chain among the latest ${int(model.feedWindow?.events || 0)}.</p>`;
   const types = Object.entries(V.feedTypes || {}).sort((a, b) => b[1] - a[1]);
   const totalEv = types.reduce((a, [, n]) => a + n, 0);
-  const summary = `<p class="feed-sum">In the latest ${int(totalEv)} events${view === 'all' ? '' : ` on ${VIEW_LABEL[view]}`}: ${types.map(([t, n]) => `<b>${int(n)}</b> ${TYPE_NOUN[t] || t}`).join(', ')}.</p>`;
-  return `${summary}<ol class="feed">${items
+  const summary = `<p class="feed-sum">In the latest ${int(totalEv)} events${view === 'all' ? '' : ` on ${VIEW_LABEL[view]}`}: ${types.map(([t, n]) => `<b>${int(n)}</b> ${n === 1 ? TYPE_ONE[t] || t : TYPE_NOUN[t] || t}`).join(', ')}.</p>`;
+  return `${summary}${filters}<ol class="feed">${items
     .map((e) => {
       const ch = chainOf(e.chainId);
       const extra = e.type === 'task_created' && e.amount ? ` <span class="amt">${money(e.amount, { exact: true })}</span>` : e.type === 'task_rated' && e.rating != null ? ` <span class="amt">${e.rating}/100</span>` : '';
-      return `<li class="ev ev-${e.type}"><time datetime="${e.ts}" title="${esc(utcStamp(e.ts))}">${ago(e.ts, now)}</time><span class="ev-body"><span class="addr" title="${esc(e.actor)}">${esc(short(e.actor))}</span> ${VERB[e.type] || e.type.replace('task_', '')} <a href="${taskUrl(e.taskId)}" rel="noopener">${esc(e.title)}</a>${extra}</span><span class="chain chain-${ch?.key}">${esc(ch?.name || e.chainId)}</span></li>`;
+      return `<li class="ev ev-${e.type}"><time datetime="${e.ts}" title="${esc(utcStamp(e.ts))}">${ago(e.ts, now)}</time><span class="ev-body"><span class="addr" title="${esc(e.actor)}">${esc(short(e.actor))}</span> ${VERB[e.type] || e.type.replace('task_', '')} <a href="${taskUrl(e.taskId)}" rel="noopener">${esc(clip(e.title, 110))}</a>${extra}</span><span class="chain chain-${ch?.key}">${esc(ch?.name || e.chainId)}</span></li>`;
     })
     .join('')}</ol>`;
 }

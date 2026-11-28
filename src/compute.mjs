@@ -367,7 +367,7 @@ function computeView({ v, tasks, events, asOfMs, snap, same, taskIndex }) {
       id: 'dead',
       big: `${pct(dead.length / closed.length)}%`,
       head: 'of closed tasks ended with no award.',
-      text: `${closed.filter((t) => t.status === 'expired').length.toLocaleString('en-US')} expired and ${closed.filter((t) => t.status === 'cancelled').length.toLocaleString('en-US')} were cancelled, out of ${closed.length.toLocaleString('en-US')} closed tasks. No award, by mode: ${parts}.`,
+      text: `${fmtMoney(sum(dead.map((t) => usd(t.reward))))} in rewards sat on them. ${closed.filter((t) => t.status === 'expired').length.toLocaleString('en-US')} expired and ${closed.filter((t) => t.status === 'cancelled').length.toLocaleString('en-US')} were cancelled, out of ${closed.length.toLocaleString('en-US')} closed tasks. No award, by mode: ${parts}.`,
       src: '/api/tasks (status)',
     });
   }
@@ -399,12 +399,24 @@ function computeView({ v, tasks, events, asOfMs, snap, same, taskIndex }) {
       src: '/api/tasks (mode, createdAt)',
     });
   }
+  const peakFresh = weeks.reduce((a, b) => (b.fresh > a.fresh ? b : a), weeks[0] || { fresh: 0, w: '' });
+  const tasksPerPoster = median(posters.map((p) => p.tasks));
+  if (posters.length) {
+    const oneOff = posters.filter((p) => p.tasks === 1).length;
+    insights.push({
+      id: 'perposter',
+      big: `${tasksPerPoster}`,
+      head: `task${tasksPerPoster === 1 ? '' : 's'} posted by the median poster.`,
+      text: `${oneOff.toLocaleString('en-US')} of ${posters.length.toLocaleString('en-US')} posters (${pct(oneOff / posters.length)}%) posted exactly once. The busiest poster has posted ${Math.max(...posters.map((p) => p.tasks)).toLocaleString('en-US')} tasks.`,
+      src: '/api/tasks (requester)',
+    });
+  }
   if (posters7.size) {
     insights.push({
       id: 'newposters',
       big: `${fresh7.length} of ${posters7.size}`,
       head: 'posters in the last 7 days were posting for the first time.',
-      text: `${posters7.size - fresh7.length} came back after posting before. ${posters.length.toLocaleString('en-US')} distinct addresses have posted a task here.`,
+      text: `${posters7.size - fresh7.length} came back after posting before. ${posters.length.toLocaleString('en-US')} distinct addresses have posted here; the busiest week for newcomers was the week of ${fmtDay(peakFresh.w)}, with ${peakFresh.fresh} first-time posters.`,
       src: '/api/tasks (requester, createdAt)',
     });
   }
@@ -430,6 +442,16 @@ function computeView({ v, tasks, events, asOfMs, snap, same, taskIndex }) {
 
   return {
     tasksTotal: tasks.length,
+    compare: {
+      tasks: tasks.length,
+      reward: round(rewardTotal),
+      posters: posters.length,
+      medianReward: round(median(tasks.map((t) => usd(t.reward))) ?? 0),
+      medianEntries: median(tasks.filter((t) => t.mode === 'bounty').map((t) => t.submissionCount)) ?? 0,
+      noAward: closed.length ? round(dead.length / closed.length, 4) : null,
+      winners: winners.length,
+      top5Share: round(shareOf(5), 4),
+    },
     rewardTotal: round(rewardTotal),
     statusList,
     modeList,
@@ -460,6 +482,9 @@ function computeView({ v, tasks, events, asOfMs, snap, same, taskIndex }) {
     insights,
   };
 }
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtDay = (d) => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}`;
 
 function fmtMoney(x) {
   return '$' + Math.round(x).toLocaleString('en-US');
