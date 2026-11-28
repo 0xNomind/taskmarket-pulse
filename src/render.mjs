@@ -526,7 +526,7 @@ export function sectionTasks(model, { view, width = 1100 }) {
     status = Object.entries(V.statusList).map(([key, value]) => ({ key, value }));
     mode = Object.entries(V.modeList).map(([key, value]) => ({ key, value }));
     total = V.tasksTotal;
-    source = `/api/tasks?chainId=${CHAINS.find((c) => c.key === view).id} (all statuses) · status, mode`;
+    source = `/api/tasks?chainId=${view === 'all' ? '4217 and 8453' : CHAINS.find((c) => c.key === view).id} (all statuses) · status, mode`;
   }
   status.sort((a, b) => b.value - a.value);
   mode.sort((a, b) => b.value - a.value);
