@@ -187,3 +187,4 @@ table{border-collapse:collapse;width:100%}
 /* let the browser skip drawing sections until they come near the screen */
 .sec:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 1100px}
 .cv-off .sec:not(.hero){content-visibility:visible}
+@media print{.sec:not(.hero){content-visibility:visible}.top{position:static}}

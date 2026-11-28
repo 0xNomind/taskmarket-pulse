@@ -184,6 +184,12 @@ new ResizeObserver(() => {
   rt = setTimeout(() => modelReady.then(() => Object.keys(SECTION_RENDER).forEach(renderSection)), 120);
 }).observe(document.querySelector('main'));
 
+// Once the page has loaded, lay out every section (so full-page screenshots,
+// printing and find-in-page see everything).
+const layoutAll = () => setTimeout(() => document.documentElement.classList.add('cv-off'), 200);
+if (document.readyState === 'complete') layoutAll();
+else window.addEventListener('load', layoutAll, { once: true });
+
 readHash();
 syncControls();
 if (state.view !== 'all' || state.range !== '30d') modelReady.then(renderAll);
