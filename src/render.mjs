@@ -79,7 +79,7 @@ function barPath(x, y, w, h, rTop = 3) {
 // ---------------------------------------------------------------- charts
 
 // Column chart. data: [{x: 'YYYY-MM-DD' | label, parts: [n, ...], tip}]
-export function columns(data, { w = 520, h = 180, colors = [C.salmon], money: isMoney = false, highlightLast = false, xFmt = dayLabel, minLabelGap = 70 } = {}) {
+export function columns(data, { w = 520, h = 180, colors = [C.salmon], money: isMoney = false, highlightLast = false, xFmt = dayLabel, minLabelGap = 70, label = 'Column chart' } = {}) {
   const m = { l: 40, r: 6, t: 10, b: 22 };
   const pw = Math.max(10, w - m.l - m.r);
   const ph = h - m.t - m.b;
@@ -88,7 +88,7 @@ export function columns(data, { w = 520, h = 180, colors = [C.salmon], money: is
   const n = data.length;
   const step = pw / Math.max(1, n);
   const bw = Math.max(1, Math.min(28, step - Math.max(1, Math.min(4, step * 0.28))));
-  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" class="chart">`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg" class="chart">`;
   for (const g of [0, 0.5, 1]) {
     const y = m.t + ph - g * ph;
     s += `<line x1="${m.l}" x2="${w - m.r}" y1="${r1(y)}" y2="${r1(y)}" stroke="${g ? C.grid : C.line}" stroke-width="1"/>`;
@@ -395,7 +395,7 @@ export function sectionPulse(model, { view }) {
   const k30 = view === 'all' ? 'tasks' : view === 'tempo' ? 'tT' : 'tB';
   const spark = `<figure class="spark"><figcaption><span>Tasks posted per day, last 30 days${view === 'all' ? '' : `, ${VIEW_LABEL[view]}`}</span><b>${int(sumBy(s30, k30))}</b></figcaption>${columns(
     s30.map((r) => ({ x: r.d, parts: [r[k30] || 0], tip: `${dayLabel(r.d)}: ${int(r[k30] || 0)} tasks posted` })),
-    { w: 420, h: 150, colors: [C.salmon], minLabelGap: 90 },
+    { w: 420, h: 150, colors: [C.salmon], minLabelGap: 90, label: 'Tasks posted per day, last 30 days' },
   )}</figure>`;
   return {
     spark,
@@ -482,7 +482,7 @@ export function sectionTime(model, { view, range, width = 1100 }) {
     .map((c) => {
       const data = rows.map((r, i) => ({ x: r.d, parts: [c.vals[i] || 0], tip: tip(r, c.label, c.vals[i] || 0, c.money) }));
       const scope = view === 'all' ? 'Both chains' : c.platform ? 'Both chains (the API has no per-chain series)' : `${VIEW_LABEL[view]} only`;
-      return `<figure class="mini"><figcaption><span class="mini-title">${esc(c.title)}</span><span class="mini-sum">${esc(c.summary(c.vals))}</span></figcaption>${columns(data, { w: cw, h: ch, colors: [c.platform && view !== 'all' ? C.dim : C.salmon], money: c.money })}<p class="src">${esc(scope)} · <code>${esc(c.source)}</code></p></figure>`;
+      return `<figure class="mini"><figcaption><span class="mini-title">${esc(c.title)}</span><span class="mini-sum">${esc(c.summary(c.vals))}</span></figcaption>${columns(data, { w: cw, h: ch, colors: [c.platform && view !== 'all' ? C.dim : C.salmon], money: c.money, label: `${c.title} per day, ${RANGE_LABEL[range]}` })}<p class="src">${esc(scope)} · <code>${esc(c.source)}</code></p></figure>`;
     })
     .join('');
   return `<div class="minis cols-${cols}">${out}</div>`;
@@ -498,7 +498,7 @@ export function sectionPosters(model, { view, width = 1100 }) {
     tip: `Week of ${dayLabel(w.w)}: ${w.posters} distinct posters (${w.fresh} new, ${w.posters - w.fresh} repeat) · ${int(w.tasks)} tasks · ${money(w.reward)}`,
   }));
   const cw = width >= 900 ? Math.floor(width * 0.56) : width;
-  const chart = columns(data, { w: cw, h: 220, colors: [C.cream, C.salmon], xFmt: dayLabel, minLabelGap: 80 });
+  const chart = columns(data, { w: cw, h: 220, colors: [C.cream, C.salmon], xFmt: dayLabel, minLabelGap: 80, label: 'Distinct task posters per week, repeat and first-time' });
   // concentration strip
   const total = V.rewardTotal || 1;
   let x = 0;
