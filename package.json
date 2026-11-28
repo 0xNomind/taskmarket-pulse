@@ -1,0 +1,19 @@
+{
+  "name": "taskmarket-pulse",
+  "version": "1.0.0",
+  "description": "A public, live dashboard of Taskmarket's market data on Tempo and Base. Static site rebuilt from the public API on a schedule.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "render": "node scripts/build.mjs",
+    "build": "node scripts/fetch.mjs && node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "deploy": "bash deploy.sh"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}
