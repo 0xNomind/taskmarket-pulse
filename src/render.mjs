@@ -567,6 +567,49 @@ export function sectionFeed(model, { view, now = Date.parse(model.asOf), limit =
     .join('')}</ol>`;
 }
 
+// Entries arriving after a task is posted: one row per task, log time axis.
+export function arrivals(ar, { w = 1100 } = {}) {
+  if (!ar || !ar.tasks.length) return '<p class="empty">No tasks posted in the feed window got three or more entries.</p>';
+  const narrow = w < 640;
+  const lw = narrow ? 0 : Math.min(300, w * 0.3);
+  const rowH = narrow ? 40 : 26;
+  const top = 6, bottom = 24;
+  const h = top + rowH * ar.tasks.length + bottom;
+  const maxMin = Math.max(60, ...ar.tasks.map((t) => Math.max(t.watchedMin, t.mins[t.mins.length - 1] || 0)));
+  const lo = Math.log10(0.5), hi = Math.log10(maxMin * 1.1);
+  const x = (m) => lw + 8 + ((Math.log10(Math.max(0.5, m)) - lo) / (hi - lo)) * (w - lw - 16);
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Minutes from posting to each entry" xmlns="http://www.w3.org/2000/svg" class="chart arrivals">`;
+  for (const [m, label] of [[1, '1 min'], [10, '10 min'], [60, '1 h'], [360, '6 h'], [1440, '24 h']]) {
+    if (m > maxMin * 1.1) continue;
+    s += `<line x1="${r1(x(m))}" x2="${r1(x(m))}" y1="${top}" y2="${h - bottom}" stroke="${C.grid}"/>`;
+    s += T(x(m), h - 7, label, { size: 10, anchor: 'middle', font: FONT.mono, fill: C.dim });
+  }
+  ar.tasks.forEach((t, i) => {
+    const yMid = top + i * rowH + (narrow ? rowH * 0.68 : rowH / 2);
+    // observed span: from posting to the end of the feed window
+    s += `<line x1="${r1(x(0.5))}" x2="${r1(x(t.watchedMin))}" y1="${r1(yMid)}" y2="${r1(yMid)}" stroke="${C.line}" stroke-width="1"/>`;
+    const title = t.title.length > (narrow ? 52 : 40) ? t.title.slice(0, narrow ? 51 : 39) + '…' : t.title;
+    if (narrow) s += T(0, yMid - 11, title, { size: 11, fill: C.cream, weight: 600 });
+    else s += T(lw - 4, yMid + 4, title, { size: 12, fill: C.cream, anchor: 'end', weight: 600 });
+    const med = t.mins[t.mins.length >> 1];
+    t.mins.forEach((m, k) => {
+      s += `<circle cx="${r1(x(m))}" cy="${r1(yMid)}" r="3.2" fill="${k === 0 ? C.magenta : C.salmon}" fill-opacity="${k === 0 ? 1 : 0.55}"/>`;
+    });
+    s += `<rect x="${r1(x(med) - 1)}" y="${r1(yMid - 7)}" width="2" height="14" fill="${C.paper}"/>`;
+    const tip = `${t.title} (${t.ref || ''}, ${t.mode || ''}) · ${t.mins.length} entries · first after ${fmtMin(t.mins[0])}, median ${fmtMin(med)} · posted ${t.postedAt.slice(11, 16)} UTC`;
+    s += `<rect x="0" y="${r1(yMid - rowH / 2)}" width="${w}" height="${rowH}" fill="transparent" data-tip="${esc(tip)}"/>`;
+  });
+  return s + '</svg>';
+}
+function arrivalBlock(ar, width) {
+  if (!ar) return '';
+  return `<figure class="mini arrival"><figcaption><span class="mini-title">How fast the swarm arrives</span><span class="mini-sum">${ar.medianMin != null ? `median entry ${fmtMin(ar.medianMin)} after posting` : ''}</span></figcaption>
+  <p class="arrival-lead">Tasks posted inside the feed window, newest first. Each dot is one entry, placed by minutes after the task was posted; the first entry is bright, the bar marks the median, and the line runs to the end of the window.</p>
+  ${arrivals(ar, { w: Math.max(280, Math.round(width) - 30) })}
+  <p class="src">${int(ar.entries)} entries on ${int(ar.tasksPosted)} tasks posted in the window; ${ar.entries ? pct(ar.withinHour / ar.entries) : '–'} arrived within an hour of posting. <code>activity-feed · task_created, task_submitted (timestamp, taskId)</code></p></figure>`;
+}
+const fmtMin = (m) => (m < 1 ? `${Math.round(m * 60)} s` : m < 60 ? `${Math.round(m)} min` : `${(m / 60).toFixed(1)} h`);
+
 export function sectionSwarm(model, { view, width = 1100 }) {
   const sw = model.views[view].swarm;
   if (!sw) return '<p class="empty">No entries in the feed window for this chain.</p>';
@@ -578,7 +621,8 @@ export function sectionSwarm(model, { view, width = 1100 }) {
   return `${swarm(sw, { w: Math.round(width), h, labels: !narrow })}
   <div class="legend">${legendItem(C.muted, 'Agent that entered one of these tasks')}${legendItem(C.paper, 'Agent that entered two or more')}</div>
   ${list}
-  <p class="src">${int(sw.window.submissions)} entries from ${dayLabel(sw.window.from.slice(0, 10))} ${sw.window.from.slice(11, 16)} to ${sw.window.to.slice(11, 16)} UTC · <code>activity-feed (task_submitted: actor, taskId)</code>. ${int(sw.agents.length)} agents shown, ${int(sw.multi)} of them in two or more tasks.</p>`;
+  <p class="src">${int(sw.window.submissions)} entries from ${dayLabel(sw.window.from.slice(0, 10))} ${sw.window.from.slice(11, 16)} to ${sw.window.to.slice(11, 16)} UTC · <code>activity-feed (task_submitted: actor, taskId)</code>. ${int(sw.agents.length)} agents shown, ${int(sw.multi)} of them in two or more tasks.</p>
+  ${arrivalBlock(model.views[view].arrival, width)}`;
 }
 
 export const SECTION_RENDER = {

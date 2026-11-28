@@ -331,6 +331,40 @@ function computeView({ v, tasks, events, asOfMs, snap, same, taskIndex }) {
 
   const swarm = buildSwarm(events, taskIndex, v);
 
+  // Arrival: for tasks posted inside the feed window, when did each entry come in?
+  const subsByTask = new Map();
+  for (const e of events) {
+    if (e.type !== 'task_submitted' || !created.has(e.taskId)) continue;
+    const m = (Date.parse(e.timestamp) - created.get(e.taskId)) / 60_000;
+    if (m < 0) continue;
+    (subsByTask.get(e.taskId) || subsByTask.set(e.taskId, []).get(e.taskId)).push(round(m, 2));
+  }
+  const allArrivals = [...subsByTask.values()].flat();
+  const windowEndMs = events.length ? Date.parse(events[0].timestamp) : asOfMs;
+  const arrival = {
+    tasks: [...subsByTask.entries()]
+      .filter(([, ms]) => ms.length >= 3)
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 10)
+      .map(([id, ms]) => {
+        const ref = taskIndex.get(id);
+        return {
+          id,
+          title: cleanTitle(ref?.title || events.find((e) => e.taskId === id)?.taskTitle).slice(0, 90),
+          ref: ref?.referenceCode || null,
+          mode: ref?.mode || null,
+          postedAt: new Date(created.get(id)).toISOString(),
+          watchedMin: round((windowEndMs - created.get(id)) / 60_000, 1),
+          mins: ms.sort((a, b) => a - b),
+        };
+      })
+      .sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1)),
+    entries: allArrivals.length,
+    tasksPosted: created.size,
+    medianMin: allArrivals.length ? round(median(allArrivals), 1) : null,
+    withinHour: allArrivals.filter((m) => m <= 60).length,
+  };
+
   // ---- busiest task ever (by submissions) ----
   const busiest = [...tasks].sort((a, b) => b.submissionCount - a.submissionCount)[0];
 
@@ -477,6 +511,7 @@ function computeView({ v, tasks, events, asOfMs, snap, same, taskIndex }) {
     claimMedianMin: claimWaits.length ? round(median(claimWaits), 1) : null,
     claimN: claimWaits.length,
     swarm,
+    arrival,
     feed,
     feedTypes,
     insights,

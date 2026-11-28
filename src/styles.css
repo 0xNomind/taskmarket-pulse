@@ -188,3 +188,4 @@ table{border-collapse:collapse;width:100%}
 .sec:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 1100px}
 .cv-off .sec:not(.hero){content-visibility:visible}
 @media print{.sec:not(.hero){content-visibility:visible}.top{position:static}}
+.arrival{margin-top:18px}.arrival-lead{color:var(--muted);font-size:13px;margin:0 0 10px;max-width:80ch}
